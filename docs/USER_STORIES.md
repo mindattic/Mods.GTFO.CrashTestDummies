@@ -58,16 +58,18 @@ _Nothing recorded yet._
 | G.CTD-T35 | 2026-10-19 | chore | wont-do | Convert tracked source files to LF line endings via .gitattributes, per HOUSE-LAW-13 (low priority) | — |
 | G.CTD-T36 | 2026-10-19 | fix | closed | A host that enters the level without a local player agent spent the once-per-expedition gate and returned before marking the expedition started, so the ambient and cleanup loops never ran that expedition, not even after a checkpoint reload; now the loops start and only the drop-point scatter is skipped | 47588d8 |
 | G.CTD-T37 | 2026-10-20 | chore | closed | Bump GTFO.CrashTestDummies to v4.0.0 for release: changelog for the no-local-player loops fix (user request) | 9d3aad3 |
-| G.CTD-T38 | 2026-10-20 | docs | open | Publish GTFO.CrashTestDummies docs to GitHub Pages via the shared Agency DocFX pipeline: run adopt-docs-site.ps1 (README.md as home page, docs/*.md as articles, API reference only where the code builds in CI), enable Pages with build_type=workflow, set the repo homepage URL, retire tools/build-readme.ps1 and README.htm, confirm the docs Actions run is green and https://mindattic.github.io/GTFO.CrashTestDummies/ returns 200. Depends on MAT-T8. | — |
+| G.CTD-T38 | 2026-10-20 | docs | closed | Publish GTFO.CrashTestDummies docs to GitHub Pages via the shared Agency DocFX pipeline: run adopt-docs-site.ps1 (README.md as home page, docs/*.md as articles, API reference only where the code builds in CI), enable Pages with build_type=workflow, set the repo homepage URL, retire tools/build-readme.ps1 and README.htm, confirm the docs Actions run is green and https://mindattic.github.io/GTFO.CrashTestDummies/ returns 200. Depends on MAT-T8. | — |
 | G.CTD-T39 | 2026-10-22 | docs | closed | Update USER_STORIES.md | — |
 | G.CTD-T40 | 2026-10-24 | docs | closed | Update USER_STORIES.md | — |
 | G.CTD-T41 | 2026-10-24 | chore | closed | Joins the GTFO.EZ family's v17 release: removes Insert/Delete infinite ammo/health (out of scope, drops the GTFO.EZ.Shared submodule dependency entirely), fixes a missing exception guard in the cleanup loop, refreshes the README | EnemyCleanup.cs |
 | G.CTD-T42 | 2026-10-26 | feature | closed | Lower the default population cap to 100 and add a framerate-based Performance Guard that recycles unseen dummies when FPS dips, so the mod self-manages instead of risking becoming a hindrance to gameplay; bump to v18 and repackage dist | PerformanceGuard.cs |
 | G.CTD-T43 | 2026-11-01 | chore | closed | Rename repo to Mods.GTFO.CrashTestDummies for mod organization (GitHub + folder + refs) | 778d3bc4022642205fa1300eb41626c063219863 |
 | G.CTD-T44 | 2026-11-01 | chore | closed | Cut v19 release: bump VERSION/manifest, rebuild and repackage dist/ | 3ee513a on main; dotnet build 0 warnings/0 errors; dist/GTFO.CrashTestDummies-19.0.0.zip built |
-| G.CTD-T45 | 2026-11-02 | docs | open | Adopt MindAttic.Agency docs-site pipeline, publish README to GitHub Pages (HOUSE-LAW-14) | — |
+| G.CTD-T45 | 2026-11-02 | docs | closed | Adopt MindAttic.Agency docs-site pipeline, publish README to GitHub Pages (HOUSE-LAW-14) | — |
 | G.CTD-T46 | 2026-11-02 | fix | closed | Bughunt sweep, two passes: find and fix real bugs across tracked source (user request 2026-11-02) | — |
 | G.CTD-T47 | 2026-11-02 | fix | closed | Fix the open items the 2026-11-02 bughunt left for decision (door-ambush spawn through the error guard, validate AmbientCountMin<=Max) | — |
 | G.CTD-T48 | 2026-11-05 | chore | open | Bump BepInExPack_GTFO dependency to 3.2.4 and release v20.0.0 | — |
 | G.CTD-T49 | 2026-11-05 | docs | open | Audit README(s) for accuracy against current code/config and v20 release | — |
 | G.CTD-T50 | 2026-11-10 | chore | closed | Crash recovery: commit the command-catalog sync (.agent/commands/*.md) and regenerated docs/USER_STORIES.md left uncommitted by the session crash | — |
+| G.CTD-T51 | 2026-11-10 | chore | closed | Adopt the shared docs-site pipeline: turn on GitHub Pages | — |
+| G.CTD-T52 | 2026-11-17 | docs | closed | Update USER_STORIES.md | — |

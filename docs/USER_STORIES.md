@@ -68,8 +68,12 @@ _Nothing recorded yet._
 | G.CTD-T45 | 2026-11-02 | docs | closed | Adopt MindAttic.Agency docs-site pipeline, publish README to GitHub Pages (HOUSE-LAW-14) | — |
 | G.CTD-T46 | 2026-11-02 | fix | closed | Bughunt sweep, two passes: find and fix real bugs across tracked source (user request 2026-11-02) | — |
 | G.CTD-T47 | 2026-11-02 | fix | closed | Fix the open items the 2026-11-02 bughunt left for decision (door-ambush spawn through the error guard, validate AmbientCountMin<=Max) | — |
-| G.CTD-T48 | 2026-11-05 | chore | open | Bump BepInExPack_GTFO dependency to 3.2.4 and release v20.0.0 | — |
-| G.CTD-T49 | 2026-11-05 | docs | open | Audit README(s) for accuracy against current code/config and v20 release | — |
+| G.CTD-T48 | 2026-11-05 | chore | closed | Bump BepInExPack_GTFO dependency to 3.2.4 and release v20.0.0 | already done: ef0380d (v20.0.0, BepInExPack 3.2.4) |
+| G.CTD-T49 | 2026-11-05 | docs | closed | Audit README(s) for accuracy against current code/config and v20 release | already done: 023b67c (README v20 audit) |
 | G.CTD-T50 | 2026-11-10 | chore | closed | Crash recovery: commit the command-catalog sync (.agent/commands/*.md) and regenerated docs/USER_STORIES.md left uncommitted by the session crash | — |
 | G.CTD-T51 | 2026-11-10 | chore | closed | Adopt the shared docs-site pipeline: turn on GitHub Pages | — |
 | G.CTD-T52 | 2026-11-17 | docs | closed | Update USER_STORIES.md | — |
+| G.CTD-T53 | 2026-11-24 | fix | wont-do | Hunt the whole repo for real bugs with no time limit and fix every confirmed one | portfolio reset: open-ended bughunt loop, no concrete defect |
+| G.CTD-T54 | 2026-11-27 | feature | open | The README install path is the Thunderstore listing, with build-from-source as the developer path | — |
+| G.CTD-T55 | 2026-11-27 | feature | open | Players find and install CrashTestDummies from its Thunderstore listing | — |
+| G.CTD-T56 | 2026-11-27 | docs | open | README.md Try-it line: install GtfoCrashTestDummies from https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/ instead of building it; keep build.ps1 as the developer path | — |

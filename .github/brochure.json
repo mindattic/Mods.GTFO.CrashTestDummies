@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "name": "GTFO.CrashTestDummies",
+  "kind": "mod",
+  "tagline": "A hundred sleeping targets, wherever you drop.",
+  "summary": "GTFO.CrashTestDummies keeps up to 100 sleeping Strikers alive around you, always spawned and recycled out of sight, so you have targets to sneak up on or shoot while you test other mods.",
+  "pitchTitle": "Stop playing a whole expedition to find something to shoot",
+  "pitch": [
+    "Testing a new weapon, a movement mod or an item change in GTFO usually means playing until the level hands you enemies. CrashTestDummies hands them to you the moment you land: a hundred sleeping Strikers scattered 10 to 100 metres away, at the level's own enemy spawn spots.",
+    "It keeps the supply going. Every alarm door you open sends twenty more to its far side, and a steady trickle tops the population up every minute around wherever you are. Untouched dummies that have sat unseen for five minutes are recycled, so the slots go to fresh targets near you.",
+    "You never see the trick. Every spawn and every recycle skips any spot a player can see, and if the host's framerate dips below 45, unseen dummies are cleared straight away. The mod manages itself so it is never the reason your game chugs."
+  ],
+  "audience": [
+    { "title": "GTFO mod makers", "text": "Live enemies on tap for checking weapons, movement and items, in any rundown." },
+    { "title": "Players practising stealth or aim", "text": "Sneak up on, melee or shoot sleepers for the whole run, without waiting for the level to supply them." },
+    { "title": "Groups trying out mods together", "text": "Only the host spawns and recycles, through the game's own network replicator, so every client sees the same dummies." }
+  ],
+  "features": [
+    { "title": "A hundred on drop", "text": "Two seconds after you land, 100 sleeping Strikers are scattered 10 to 100 m from the drop point, with the elevator area kept clear." },
+    { "title": "Alarm-door ambushes", "text": "When an alarm-locked security door finishes opening, 20 more appear past its far side. Each door ambushes once." },
+    { "title": "Ambient trickle", "text": "Every 60 seconds, 50 to 100 more are scattered around wherever you are now." },
+    { "title": "Never seen popping in", "text": "A spot is used only when it is hidden from every player, by being outside the host's 70-degree view cone or behind something solid." },
+    { "title": "A population cap, not a budget", "text": "Up to 100 of the mod's dummies are alive at once. Untouched, unseen dummies older than five minutes are recycled to free slots." },
+    { "title": "Framerate safety valve", "text": "Every five seconds the host's real average framerate is measured. Below 45 FPS, unseen dummies are recycled at once, oldest first." },
+    { "title": "Level-scoped and host-only", "text": "Every routine stops when the level ends, and the trickle and cleanup restart after a checkpoint reload." },
+    { "title": "One switch to turn it off", "text": "`[0. Mod] Enabled` disables the whole mod without removing it from your profile. Every count, distance and interval is tunable." }
+  ],
+  "stepsTitle": "What happens in a level",
+  "steps": [
+    { "title": "You land", "text": "The drop-point scatter runs first, so it claims its share of the population cap." },
+    { "title": "You push on", "text": "Opening an alarm door ambushes the room beyond it, and the trickle keeps adding dummies near you." },
+    { "title": "You leave some behind", "text": "Dummies nobody touched or can see are recycled after five minutes, and fresh ones appear ahead." },
+    { "title": "Your framerate stays put", "text": "If the host drops below 45 FPS, unseen dummies are cleared until it recovers." }
+  ],
+  "quickstart": {
+    "title": "Build it from source",
+    "text": "Needs GTFO with BepInExPack_GTFO 3.2.4 in a Thunderstore Mod Manager profile launched once, and the .NET 6 SDK.",
+    "lang": "powershell",
+    "code": "git clone https://github.com/mindattic/Mods.GTFO.CrashTestDummies.git\ncd Mods.GTFO.CrashTestDummies\n.\\build.ps1 -Profile MyProfile"
+  },
+  "screenshots": [
+    { "src": "reference/logo-1254x1254.png", "caption": "Crash Test Dummies cover art", "alt": "GTFO prisoners firing into a crowd of Strikers pouring out of a zone door" }
+  ],
+  "stack": ["C#", ".NET 6", "BepInEx 6 IL2CPP", "HarmonyX", "NUnit", "Thunderstore"],
+  "ecosystem": {
+    "title": "A testing tool for the GTFO mods",
+    "text": "CrashTestDummies is the target range for the MindAttic GTFO mods: a place to try the GTFO.EZ family's weapons, moves and items against live enemies. It shares the family's `vN` version numbering but releases on its own.",
+    "related": [
+      { "name": "Mods.GTFO.EZ", "text": "The core easy-mode mod" },
+      { "name": "Mods.GTFO.EZ.AbsurdWeapons", "text": "Eighteen new weapons to test" },
+      { "name": "Mods.GTFO.EZ.AbsurdMoves", "text": "New moves to try out" },
+      { "name": "Mods.GTFO.SkipDrop", "text": "Get into the level faster" }
+    ]
+  },
+  "status": {
+    "stage": "Released",
+    "headline": "v20 is live on Thunderstore",
+    "text": "Spawning, recycling and the performance guard are complete and published. What remains is pointing players at the listing and confirming dummies spawn on the current game build.",
+    "milestone": "CrashTestDummies v20 on Thunderstore, installed from the listing and confirmed spawning on the current game build."
+  },
+  "callToAction": "Give your next mod something to hit",
+  "links": [
+    { "label": "GtfoCrashTestDummies on Thunderstore", "url": "https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/" }
+  ]
+}

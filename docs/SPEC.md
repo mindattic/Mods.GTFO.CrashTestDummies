@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+In `docs/ECOSYSTEM.md` (the workspace's source), this repo is a product in the Mods family, a standalone GTFO mod released on its own, outside the GTFO.EZ family.
+
 GTFO.CrashTestDummies is a BepInEx mod for GTFO that fills a level with sleeping Strikers to fight: a scatter on the
 drop, an ambush past each alarm door and an ambient trickle, never seen popping in or out, under a population cap and
 a framerate safety valve. It is published on Thunderstore as GtfoCrashTestDummies at 20.0.0. The finished product:
@@ -56,6 +58,7 @@ The milestone's owner sign-off (dummies spawn on the current game build) is a mi
 - BepInExPack_GTFO on the current GTFO build. Every routine stops at level end and restarts after a checkpoint reload.
 
 ## 6. Interfaces and dependencies
+- **Platform (per `docs/ECOSYSTEM.md`):** shipping: its own `/publish` to Thunderstore; the plan: MindAttic.Tickets. It shares no code with the GTFO.EZ family, so it does not use Mods.GTFO.EZ.Shared.
 - None in MindAttic; released on its own, not with the GTFO.EZ family.
 
 ## 7. Release sequence
@@ -65,3 +68,4 @@ The milestone's owner sign-off (dummies spawn on the current game build) is a mi
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, RELEASE, code and ticket history | MAT-T399 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 1 renamed (G.CTD-T54), 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |

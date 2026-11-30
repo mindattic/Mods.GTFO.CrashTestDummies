@@ -74,7 +74,7 @@ _Nothing recorded yet._
 | G.CTD-T51 | 2026-11-10 | chore | closed | Adopt the shared docs-site pipeline: turn on GitHub Pages | — |
 | G.CTD-T52 | 2026-11-17 | docs | closed | Update USER_STORIES.md | — |
 | G.CTD-T53 | 2026-11-24 | fix | wont-do | Hunt the whole repo for real bugs with no time limit and fix every confirmed one | portfolio reset: open-ended bughunt loop, no concrete defect |
-| G.CTD-T54 | 2026-11-27 | feature | open | docs/overview.md and package/README.md send players to the Thunderstore listing, with build-from-source as the developer path | — |
+| G.CTD-T54 | 2026-11-27 | feature | open | The overview and the Thunderstore page send players to the listing, with build-from-source kept for contributors | — |
 | G.CTD-T55 | 2026-11-27 | feature | open | Players find and install CrashTestDummies from its Thunderstore listing | — |
 | G.CTD-T56 | 2026-11-27 | docs | open | docs/overview.md Try-it line: install GtfoCrashTestDummies from https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/ instead of building it; keep build.ps1 as the developer path | — |
 | G.CTD-T57 | 2026-11-27 | feature | wont-do | MS-68 check #2 (exists) fails: Thunderstore listing MindAttic/GtfoCrashTestDummies shows the milestone release | portfolio reset: covered by the milestone's own tasks; the check passes when they are done (steward does not re-propose a declined check ticket) |

@@ -22,6 +22,11 @@ A BepInEx mod for GTFO that keeps up to 100 sleeping Strikers alive around you, 
 Try it: run `build.ps1` to build into a Thunderstore Mod Manager profile and package
 `dist/GTFO.CrashTestDummies-20.0.0.zip` (Thunderstore package name `GtfoCrashTestDummies`).
 
+## Scope
+
+The complete product, every feature built or still to come, is written down in [SPEC.md](SPEC.md), with each
+story tied to its ticket. The current finish line, and what it takes to reach it, is [RELEASE.md](RELEASE.md).
+This mod's current milestone is its last: once it is reached, the product is finished.
 ## Why
 
 - Land in any rundown and have a hundred sleeping targets waiting 10-100 m away, at the level's own enemy spawn spots.

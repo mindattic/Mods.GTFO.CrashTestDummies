@@ -29,11 +29,11 @@ A GTFO mod that keeps up to 100 sleeping Strikers around you, out of sight, as t
 |---|---|---|---|
 | 900 | G.CTD-T55 Thunderstore listing current | Players install from the listing | G.CTD-T54 README points at listing (990): G.CTD-T56 |
 
+The whole product, built and unbuilt, is in [`SPEC.md`](SPEC.md); this milestone is its last.
+
 ## 5. Out of scope (not before this milestone)
-- New enemy types, spawn triggers or UI.
-- Insert/Delete toggles (dropped in v17).
-- Joining the GTFO.EZ lockstep `/publish`.
-- Open-ended bug hunts.
+None: this milestone finishes the product. Ideas rejected for good are in `docs/SPEC.md` §2.2 "Never in the
+product".
 
 ## 6. Current verified state
 GtfoCrashTestDummies 20.0.0 is live on Thunderstore (API, 2026-11-27); v20 bump ef0380d, README audit 023b67c.
@@ -42,3 +42,5 @@ GtfoCrashTestDummies 20.0.0 is live on Thunderstore (API, 2026-11-27); v20 bump 
 - 2026-11-27 — charter drafted from README/git log/tickets; Legion vote: Approve, plurality quorum reached,
   5 of 9 voters answered, consensus 1.0, no dissent.
 - Triage (G.EZ-T147): 3 open → done 2 (T48, T49), duplicate 0, wont-do 1 (T53), kept 0, new tasks 1 (T56).
+- 2026-11-30 — MAT-T360 consolidation: 3 open → done 0, superseded 0, wont-do 0, kept 3 (README targets reworded
+  to `docs/overview.md`); spec: built 9, active 1, next milestones 0 stories (MS-68 is the finished product).

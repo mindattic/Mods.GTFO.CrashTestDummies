@@ -74,6 +74,20 @@ _Nothing recorded yet._
 | G.CTD-T51 | 2026-11-10 | chore | closed | Adopt the shared docs-site pipeline: turn on GitHub Pages | — |
 | G.CTD-T52 | 2026-11-17 | docs | closed | Update USER_STORIES.md | — |
 | G.CTD-T53 | 2026-11-24 | fix | wont-do | Hunt the whole repo for real bugs with no time limit and fix every confirmed one | portfolio reset: open-ended bughunt loop, no concrete defect |
-| G.CTD-T54 | 2026-11-27 | feature | open | The README install path is the Thunderstore listing, with build-from-source as the developer path | — |
+| G.CTD-T54 | 2026-11-27 | feature | open | docs/overview.md and package/README.md send players to the Thunderstore listing, with build-from-source as the developer path | — |
 | G.CTD-T55 | 2026-11-27 | feature | open | Players find and install CrashTestDummies from its Thunderstore listing | — |
-| G.CTD-T56 | 2026-11-27 | docs | open | README.md Try-it line: install GtfoCrashTestDummies from https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/ instead of building it; keep build.ps1 as the developer path | — |
+| G.CTD-T56 | 2026-11-27 | docs | open | docs/overview.md Try-it line: install GtfoCrashTestDummies from https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/ instead of building it; keep build.ps1 as the developer path | — |
+| G.CTD-T57 | 2026-11-27 | feature | wont-do | MS-68 check #2 (exists) fails: Thunderstore listing MindAttic/GtfoCrashTestDummies shows the milestone release | portfolio reset: covered by the milestone's own tasks; the check passes when they are done (steward does not re-propose a declined check ticket) |
+| G.CTD-T58 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | 00425bd |
+| G.CTD-T59 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
+| G.CTD-T60 | 2026-11-30 | feature | closed | Built: sleeping Strikers scattered through the level, capped and recycled, published on Thunderstore | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T61 | 2026-11-30 | feature | closed | Built: three spawn triggers that never pop enemies in or out in view | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T62 | 2026-11-30 | feature | closed | As a host, I want 100 sleeping Strikers scattered 10-100 m from the landing 2 s after the drop, with the drop area clear | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T63 | 2026-11-30 | feature | closed | As a host, I want 20 more scattered past each alarm door when it opens, once per door | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T64 | 2026-11-30 | feature | closed | As a host, I want 50-100 more scattered around me every 60 s | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T65 | 2026-11-30 | feature | closed | As a player, I want dummies spawned and removed only where no player can see, so that nothing pops in or out | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T66 | 2026-11-30 | feature | closed | Built: a population cap with recycling and a framerate valve, host-only and level-scoped | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T67 | 2026-11-30 | feature | closed | As a host, I want at most 100 dummies alive and untouched out-of-sight ones over 5 minutes old recycled, so that the level stays fresh | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T68 | 2026-11-30 | feature | closed | As a host, I want out-of-sight dummies recycled at once when the average framerate drops below 45, so that the mod can't make the game chug | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T69 | 2026-11-30 | feature | closed | As a player, I want only the host to spawn or recycle and every routine to stop when the level ends | built: v20.0.0 on Thunderstore (ef0380d); docs/overview.md Features |
+| G.CTD-T70 | 2026-11-30 | feature | closed | Built: GtfoCrashTestDummies on Thunderstore | built: https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/ |

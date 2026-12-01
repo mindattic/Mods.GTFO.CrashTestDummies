@@ -74,9 +74,9 @@ _Nothing recorded yet._
 | G.CTD-T51 | 2026-11-10 | chore | closed | Adopt the shared docs-site pipeline: turn on GitHub Pages | — |
 | G.CTD-T52 | 2026-11-17 | docs | closed | Update USER_STORIES.md | — |
 | G.CTD-T53 | 2026-11-24 | fix | wont-do | Hunt the whole repo for real bugs with no time limit and fix every confirmed one | portfolio reset: open-ended bughunt loop, no concrete defect |
-| G.CTD-T54 | 2026-11-27 | feature | open | The overview and the Thunderstore page send players to the listing, with build-from-source kept for contributors | — |
-| G.CTD-T55 | 2026-11-27 | feature | open | Players find and install CrashTestDummies from its Thunderstore listing | — |
-| G.CTD-T56 | 2026-11-27 | docs | open | docs/overview.md Try-it line: install GtfoCrashTestDummies from https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/ instead of building it; keep build.ps1 as the developer path | — |
+| G.CTD-T54 | 2026-11-27 | feature | closed | The overview and the Thunderstore page send players to the listing, with build-from-source kept for contributors | children done |
+| G.CTD-T55 | 2026-11-27 | feature | closed | Players find and install CrashTestDummies from its Thunderstore listing | children done |
+| G.CTD-T56 | 2026-11-27 | docs | closed | docs/overview.md Try-it line: install GtfoCrashTestDummies from https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/ instead of building it; keep build.ps1 as the developer path | 33f7e94 |
 | G.CTD-T57 | 2026-11-27 | feature | wont-do | MS-68 check #2 (exists) fails: Thunderstore listing MindAttic/GtfoCrashTestDummies shows the milestone release | portfolio reset: covered by the milestone's own tasks; the check passes when they are done (steward does not re-propose a declined check ticket) |
 | G.CTD-T58 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | 00425bd |
 | G.CTD-T59 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
@@ -94,4 +94,4 @@ _Nothing recorded yet._
 | G.CTD-T71 | 2026-11-30 | feature | closed | A developer builds the plugin into the mod-manager profile and packages the Thunderstore zip, Core DLL included, with build.ps1 | built: 272dbba (build.ps1) |
 | G.CTD-T72 | 2026-11-30 | feature | closed | Built: the mod is switched on or off from its config | built: 3bf354b (G.CTD-T26) |
 | G.CTD-T73 | 2026-11-30 | feature | closed | As a host, I want [0. Mod] Enabled, the cfg's first entry, to turn the whole mod off (no patches, no dummies), with a saved v3 [General] Enabled=false carried over | built: 3bf354b (G.CTD-T26) |
-| G.CTD-T74 | 2026-11-30 | chore | open | Abstract and rebuild the host's periodic level loops: AmbientSpawner, EnemyCleanup.Routine and PerformanceGuard each repeat the same skeleton (interval floored at 1 s, level-current check, enabled-and-host gate, guarded pass); one LevelLoop owns it and each supplies only its pass, and cleanup's two despawn paths share one hide-check-and-recycle step | — |
+| G.CTD-T74 | 2026-11-30 | chore | closed | Abstract and rebuild the host's periodic level loops: AmbientSpawner, EnemyCleanup.Routine and PerformanceGuard each repeat the same skeleton (interval floored at 1 s, level-current check, enabled-and-host gate, guarded pass); one LevelLoop owns it and each supplies only its pass, and cleanup's two despawn paths share one hide-check-and-recycle step | 783e9f1 |

@@ -59,9 +59,9 @@ the docs send players to the listing, and the owner confirms dummies spawn on th
   Acceptance: Given `[0. Mod] Enabled = false` (or a saved v3 `[General] Enabled = false`), when the game starts, then
   the mod loads nothing: no patches, no dummies.
 
-### E2. Players install from the listing — G.CTD-T55 — MS-68
-#### F2.1 Docs send players to the listing — G.CTD-T54 — MS-68
-- **S2.1.1 Try-it line points at Thunderstore** — G.CTD-T56 — MS-68
+### E2. Players install from the listing — G.CTD-T55 — built
+#### F2.1 Docs send players to the listing — G.CTD-T54 — built
+- **S2.1.1 Try-it line points at Thunderstore** — G.CTD-T56 — built. Evidence: 33f7e94.
   Acceptance: Given `docs/overview.md`, when read, then installing from https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/ is the player path and `build.ps1` the developer path.
 The milestone's owner sign-off (dummies spawn on the current game build) is a milestone check, not a ticket.
 

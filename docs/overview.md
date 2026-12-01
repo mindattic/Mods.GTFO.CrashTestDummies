@@ -19,8 +19,10 @@ A BepInEx mod for GTFO that keeps up to 100 sleeping Strikers alive around you, 
                  performance guard every 5 s: FPS < 45 -> unseen despawned now
 ```
 
-Try it: run `build.ps1` to build into a Thunderstore Mod Manager profile and package
-`dist/GTFO.CrashTestDummies-20.0.0.zip` (Thunderstore package name `GtfoCrashTestDummies`).
+Try it: install [GtfoCrashTestDummies from Thunderstore](https://thunderstore.io/c/gtfo/p/MindAttic/GtfoCrashTestDummies/)
+with a mod manager (Thunderstore Mod Manager or r2modman). Developers run `build.ps1` to build into a Thunderstore Mod
+Manager profile and package `dist/GTFO.CrashTestDummies-20.0.0.zip` (the package name is `GtfoCrashTestDummies`, since
+Thunderstore names can't contain a period).
 
 ## Scope
 

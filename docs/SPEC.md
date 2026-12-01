@@ -44,9 +44,20 @@ the docs send players to the listing, and the owner confirms dummies spawn on th
 - **S1.2.2 Framerate safety valve** — G.CTD-T68 — built
   Acceptance: Given the host's average framerate below 45, when the 5 s check runs, then out-of-sight dummies are recycled oldest first.
 - **S1.2.3 Host-only and level-scoped** — G.CTD-T69 — built
+- **S1.2.4 One level loop (debt)** — G.CTD-T74 — MS-68
+  Acceptance: Given the ambient trickle, the cleanup sweep and the framerate valve, then one `LevelLoop` owns their
+  interval floor, level-current check, enabled-and-host gate and guarded pass, and cleanup's two despawn paths share
+  one hide-check-and-recycle step; behaviour is unchanged.
 #### F1.3 Published — G.CTD-T70 — built
 - **S1.3.1 Bughunt decisions resolved** — G.CTD-T47 — built. Evidence: 40ac4c4.
 - **S1.3.2 v20.0.0 on Thunderstore** — G.CTD-T48 — built. Evidence: ef0380d.
+- **S1.3.3 Developer build and package** — G.CTD-T71 — built. Evidence: 272dbba.
+  A developer builds the plugin into the mod-manager profile and packages the Thunderstore zip, Core DLL included,
+  with `build.ps1`.
+#### F1.4 Switched on or off from its config — G.CTD-T72 — built
+- **S1.4.1 Master switch** — G.CTD-T73 — built. Evidence: 3bf354b.
+  Acceptance: Given `[0. Mod] Enabled = false` (or a saved v3 `[General] Enabled = false`), when the game starts, then
+  the mod loads nothing: no patches, no dummies.
 
 ### E2. Players install from the listing — G.CTD-T55 — MS-68
 #### F2.1 Docs send players to the listing — G.CTD-T54 — MS-68
@@ -69,3 +80,4 @@ The milestone's owner sign-off (dummies spawn on the current game build) is a mi
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, RELEASE, code and ticket history | MAT-T399 |
 | 2026-11-30 | MAT-T462 single-source pass: 1 renamed (G.CTD-T54), 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |
+| 2026-11-30 | Build-up comb (MAT-T484): built S1.3.3 (G.CTD-T71, build.ps1) and F1.4/S1.4.1 master switch (G.CTD-T72, T73), which no story covered; debt S1.2.4 (G.CTD-T74) to abstract the three periodic loops | G.CTD-T74 |

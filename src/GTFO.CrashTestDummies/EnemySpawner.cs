@@ -1,3 +1,4 @@
+using BepInEx.Configuration;
 using System.Collections;
 using Agents;
 using AIGraph;
@@ -12,6 +13,42 @@ namespace GTFO.CrashTestDummies;
 
 internal static class EnemySpawner
 {
+    internal static ConfigEntry<int> SpawnCount = null!;
+    internal static ConfigEntry<float> SkipFirstMeters = null!;
+    internal static ConfigEntry<float> MaxDistanceMeters = null!;
+    internal static ConfigEntry<float> MinSpacingMeters = null!;
+    internal static ConfigEntry<string> EnemyNameFilter = null!;
+    internal static ConfigEntry<float> SpawnDelaySeconds = null!;
+    internal static ConfigEntry<bool> SpawnAsSleepers = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        SpawnCount = config.Bind(
+            "Spawning", "SpawnCount", 100,
+            "How many enemies to scatter between SkipFirstMeters and MaxDistanceMeters, at the level's own enemy spawn " +
+            "spots and random walkable points in each room.");
+        SkipFirstMeters = config.Bind(
+            "Spawning", "SkipFirstMeters", 10f,
+            "No dummy is placed closer than this to where you step off the elevator.");
+        MaxDistanceMeters = config.Bind(
+            "Spawning", "MaxDistanceMeters", 100f,
+            "No dummy is placed farther than this from where you step off the elevator.");
+        MinSpacingMeters = config.Bind(
+            "Spawning", "MinSpacingMeters", 3f,
+            "Minimum distance between any two enemies, just enough to keep them from overlapping.");
+        EnemyNameFilter = config.Bind(
+            "Spawning", "EnemyNameFilter", "Striker_Hibernate",
+            "Case-insensitive substring match against the game's enemy data block names; of the matches, the one with the " +
+            "lowest max health is spawned. Default is the plain sleeping Striker. " +
+            "If nothing matches, the mod falls back to whichever enemy has the lowest max health.");
+        SpawnDelaySeconds = config.Bind(
+            "Spawning", "SpawnDelaySeconds", 2f,
+            "Delay after you spawn into the level before dummies are created, to let the level finish settling.");
+        SpawnAsSleepers = config.Bind(
+            "Spawning", "SpawnAsSleepers", true,
+            "true: dummies spawn asleep (hibernating) and can be stealth-killed. false: dummies spawn awake and aggressive.");
+    }
+
     private const int RandomPointsPerRoom = 15;
 
     // A room's centre can sit well away from its far corners, so look at rooms a bit past the max distance.
@@ -27,7 +64,7 @@ internal static class EnemySpawner
     /// </summary>
     public static IEnumerator SpawnRoutine(PlayerAgent localAgent)
     {
-        yield return new WaitForSeconds(Settings.SpawnDelaySeconds.Value);
+        yield return new WaitForSeconds(EnemySpawner.SpawnDelaySeconds.Value);
 
         if (!SNet.IsMaster)
             yield break;
@@ -40,10 +77,10 @@ internal static class EnemySpawner
 
         yield return SpawnAround(
             localAgent.transform.position,
-            Settings.SkipFirstMeters.Value,
-            Settings.MaxDistanceMeters.Value,
-            Settings.MinSpacingMeters.Value,
-            Settings.SpawnCount.Value);
+            EnemySpawner.SkipFirstMeters.Value,
+            EnemySpawner.MaxDistanceMeters.Value,
+            EnemySpawner.MinSpacingMeters.Value,
+            EnemySpawner.SpawnCount.Value);
     }
 
     /// <summary>
@@ -65,27 +102,26 @@ internal static class EnemySpawner
             yield break;
         }
 
-        var remaining = Settings.MaxTotalEnemies.Value - EnemyCleanup.AliveCount;
+        var remaining = EnemyCleanup.Room;
         if (remaining <= 0)
         {
             Plugin.Logger.LogInfo(
-                $"CrashTestDummies: MaxTotalEnemies ({Settings.MaxTotalEnemies.Value}) already alive - nothing spawned.");
+                $"CrashTestDummies: MaxTotalEnemies ({EnemyCleanup.MaxTotalEnemies.Value}) already alive - nothing spawned.");
             yield break;
         }
 
         var cappedCount = Math.Min(count, remaining);
 
-        var mode = Settings.SpawnAsSleepers.Value ? AgentMode.Hibernate : AgentMode.Agressive;
+        var mode = EnemySpawner.SpawnAsSleepers.Value ? AgentMode.Hibernate : AgentMode.Agressive;
         // Drop spots outside the distance band before the (raycasting, per-player) visibility check, so
         // it only runs on spots SpawnPicker could actually use.
         var minSqr = skipMeters > 0f ? skipMeters * skipMeters : 0f;
         var maxSqr = maxMeters * maxMeters;
-        var halfAngle = Settings.OutOfSightHalfAngleDegrees.Value;
         var spots = GatherSpawnSpots(origin, maxMeters)
             .Where(s =>
             {
                 var sqr = (s.Position - origin).sqrMagnitude;
-                return sqr >= minSqr && sqr <= maxSqr && Visibility.IsHiddenFromAllPlayers(s.Position, halfAngle);
+                return sqr >= minSqr && sqr <= maxSqr && Visibility.IsHiddenFromAllPlayers(s.Position);
             })
             .ToList();
         Shuffle(spots);
@@ -110,10 +146,10 @@ internal static class EnemySpawner
             // ambush and an ambient scatter both pass that snapshot check before either has spawned
             // anything, and this loop yields every 5 spawns, so only a check against the current
             // total - taken again on every iteration - keeps two overlapping spawns under the cap.
-            if (EnemyCleanup.AliveCount >= Settings.MaxTotalEnemies.Value)
+            if (EnemyCleanup.Room <= 0)
             {
                 Plugin.Logger.LogInfo(
-                    $"CrashTestDummies: MaxTotalEnemies ({Settings.MaxTotalEnemies.Value}) reached mid-spawn - stopping early.");
+                    $"CrashTestDummies: MaxTotalEnemies ({EnemyCleanup.MaxTotalEnemies.Value}) reached mid-spawn - stopping early.");
                 break;
             }
 
@@ -126,7 +162,7 @@ internal static class EnemySpawner
         }
 
         Plugin.Logger.LogInfo(
-            $"CrashTestDummies: done spawning ({EnemyCleanup.AliveCount}/{Settings.MaxTotalEnemies.Value} of the population cap alive).");
+            $"CrashTestDummies: done spawning ({EnemyCleanup.AliveCount}/{EnemyCleanup.MaxTotalEnemies.Value} of the population cap alive).");
     }
 
     private readonly record struct SpawnSpot(AIG_CourseNode Node, Vector3 Position, Quaternion Rotation);
@@ -179,7 +215,7 @@ internal static class EnemySpawner
 
     private static EnemyDataBlock? GetTargetEnemy()
     {
-        var filter = Settings.EnemyNameFilter.Value;
+        var filter = EnemySpawner.EnemyNameFilter.Value;
         if (_cachedTarget != null && _cachedFilter == filter)
             return _cachedTarget;
 

@@ -1,3 +1,4 @@
+using BepInEx.Configuration;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,32 @@ namespace GTFO.CrashTestDummies;
 /// </summary>
 internal static class EnemyCleanup
 {
+    internal static ConfigEntry<int> MaxTotalEnemies = null!;
+    internal static ConfigEntry<bool> CleanupEnabled = null!;
+    internal static ConfigEntry<float> CleanupCheckIntervalSeconds = null!;
+    internal static ConfigEntry<float> CleanupAfterSeconds = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        MaxTotalEnemies = config.Bind(
+            "General", "MaxTotalEnemies", 100,
+            "Population cap: how many of this mod's dummies may be alive at once, combined across the " +
+            "drop-point scatter, alarm-door ambushes and the ambient scatter. It's a ceiling on the " +
+            "current count, not a lifetime total - as dummies die or get recycled by the Cleanup or " +
+            "Performance settings, room opens up for more to spawn.");
+        CleanupEnabled = config.Bind(
+            "Cleanup", "CleanupEnabled", true,
+            "Recycle dummies that have sat alive, untouched and out of sight for a while, so the " +
+            "population cap keeps refilling with fresh dummies instead of staying maxed out with old ones.");
+        CleanupCheckIntervalSeconds = config.Bind(
+            "Cleanup", "CleanupCheckIntervalSeconds", 30f,
+            "How often, in seconds, to check for dummies to recycle (at least 1).");
+        CleanupAfterSeconds = config.Bind(
+            "Cleanup", "CleanupAfterSeconds", 300f,
+            "A dummy is only eligible to be recycled once it has been alive this long (seconds) and is " +
+            "currently out of sight - it's never removed while a player might be looking at it.");
+    }
+
     private readonly record struct TrackedEnemy(EnemyAgent Agent, float SpawnTime);
 
     private static readonly List<TrackedEnemy> Tracked = new();
@@ -32,6 +59,9 @@ internal static class EnemyCleanup
             return Tracked.Count;
         }
     }
+
+    /// <summary>The population cap: how many more dummies may be spawned right now (never below 0).</summary>
+    public static int Room => Math.Max(0, MaxTotalEnemies.Value - AliveCount);
 
     public static void ResetForNewExpedition() => Tracked.Clear();
 
@@ -70,7 +100,7 @@ internal static class EnemyCleanup
     // population. Used by both the age-gated sweep and the framerate valve.
     private static bool TryRecycle(TrackedEnemy entry)
     {
-        if (!Visibility.IsHiddenFromAllPlayers(entry.Agent.transform.position, Settings.OutOfSightHalfAngleDegrees.Value))
+        if (!Visibility.IsHiddenFromAllPlayers(entry.Agent.transform.position))
             return false;
 
         entry.Agent.m_replicator?.Despawn();
@@ -89,8 +119,8 @@ internal static class EnemyCleanup
     /// <param name="run">The <see cref="LevelRoutines.Run"/> this loop belongs to; it ends once that level is over.</param>
     public static IEnumerator Routine(int run) => LevelLoop.Run(
         run, "cleanup sweep",
-        () => Settings.CleanupCheckIntervalSeconds.Value,
-        () => Settings.CleanupEnabled.Value,
+        () => EnemyCleanup.CleanupCheckIntervalSeconds.Value,
+        () => EnemyCleanup.CleanupEnabled.Value,
         SweepPass);
 
     // Recycles dummies that have been alive CleanupAfterSeconds, are untouched and are out of sight.
@@ -107,7 +137,7 @@ internal static class EnemyCleanup
                 continue;
             }
 
-            if (now - entry.SpawnTime < Settings.CleanupAfterSeconds.Value)
+            if (now - entry.SpawnTime < EnemyCleanup.CleanupAfterSeconds.Value)
                 continue;
 
             // Only untouched dummies are recycled: one that's been hurt or is fighting stays.

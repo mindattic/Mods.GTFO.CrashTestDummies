@@ -1,3 +1,4 @@
+using BepInEx.Configuration;
 using System.Collections.Generic;
 using AIGraph;
 using LevelGeneration;
@@ -8,6 +9,28 @@ namespace GTFO.CrashTestDummies;
 /// <summary>Scatters extra dummies on the far side of a security door the moment an alarm scan unlocks it.</summary>
 internal static class DoorAmbush
 {
+    internal static ConfigEntry<bool> AmbushOnAlarmDoors = null!;
+    internal static ConfigEntry<int> AmbushCount = null!;
+    internal static ConfigEntry<float> AmbushSkipFirstMeters = null!;
+    internal static ConfigEntry<float> AmbushMaxDistanceMeters = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        AmbushOnAlarmDoors = config.Bind(
+            "Ambush", "AmbushOnAlarmDoors", true,
+            "When a security door locked behind an alarm scan (chained puzzle) finishes opening, scatter extra " +
+            "dummies on the far side of it, same as the level-start scatter but centered on that doorway.");
+        AmbushCount = config.Bind(
+            "Ambush", "AmbushCount", 20,
+            "How many enemies to scatter on the far side of an alarm door when it opens.");
+        AmbushSkipFirstMeters = config.Bind(
+            "Ambush", "AmbushSkipFirstMeters", 10f,
+            "No ambush dummy is placed closer than this to the far side of the doorway.");
+        AmbushMaxDistanceMeters = config.Bind(
+            "Ambush", "AmbushMaxDistanceMeters", 100f,
+            "No ambush dummy is placed farther than this from the far side of the doorway.");
+    }
+
     // Doors (by Unity instance ID) seen alarm-locked and not yet opened. An alarm door passes through
     // several states between locked and open (puzzle activated, unlocked, opening), so it's the
     // "was alarm-locked" fact that's remembered, not just the last status; a door that was never
@@ -19,7 +42,7 @@ internal static class DoorAmbush
 
     public static void OnSecurityDoorStatusChanged(LG_SecurityDoor? door, eDoorStatus status)
     {
-        if (door == null || !Settings.AmbushOnAlarmDoors.Value || !SNet.IsMaster)
+        if (door == null || !DoorAmbush.AmbushOnAlarmDoors.Value || !SNet.IsMaster)
             return;
 
         var key = door.GetInstanceID();
@@ -46,10 +69,10 @@ internal static class DoorAmbush
             CoroutineSafety.Run(
                 EnemySpawner.SpawnAround(
                     farNode.Position,
-                    Settings.AmbushSkipFirstMeters.Value,
-                    Settings.AmbushMaxDistanceMeters.Value,
-                    Settings.MinSpacingMeters.Value,
-                    Settings.AmbushCount.Value),
+                    DoorAmbush.AmbushSkipFirstMeters.Value,
+                    DoorAmbush.AmbushMaxDistanceMeters.Value,
+                    EnemySpawner.MinSpacingMeters.Value,
+                    DoorAmbush.AmbushCount.Value),
                 "door ambush"));
     }
 

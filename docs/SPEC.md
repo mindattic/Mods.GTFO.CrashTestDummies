@@ -54,6 +54,13 @@ the docs send players to the listing, and the owner confirms dummies spawn on th
 - **S1.3.3 Developer build and package** — G.CTD-T71 — built. Evidence: 272dbba.
   A developer builds the plugin into the mod-manager profile and packages the Thunderstore zip, Core DLL included,
   with `build.ps1`.
+#### E1 membrane and debt
+- **Membrane: Crash test dummies works as one** — G.CTD-T75 — built. Evidence: 272dbba (`Plugin.cs`, `LevelPatches.cs`).
+  Plugin binds every feature and patches the game; LevelPatches starts every trigger and loop on the host with the
+  level and stops them all when it ends.
+- **Each feature owns its settings (debt)** — G.CTD-T76 — built
+  Acceptance: Given the .cfg, then each section is bound by the feature that reads it, `Config.cs` holds only the
+  master switch, and the spawner asks the population for room; the file's keys and defaults are unchanged.
 #### F1.4 Switched on or off from its config — G.CTD-T72 — built
 - **S1.4.1 Master switch** — G.CTD-T73 — built. Evidence: 3bf354b.
   Acceptance: Given `[0. Mod] Enabled = false` (or a saved v3 `[General] Enabled = false`), when the game starts, then
@@ -81,3 +88,4 @@ The milestone's owner sign-off (dummies spawn on the current game build) is a mi
 | 2026-11-30 | Specification written from overview, BIBLE, RELEASE, code and ticket history | MAT-T399 |
 | 2026-11-30 | MAT-T462 single-source pass: 1 renamed (G.CTD-T54), 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |
 | 2026-11-30 | Build-up comb (MAT-T484): built S1.3.3 (G.CTD-T71, build.ps1) and F1.4/S1.4.1 master switch (G.CTD-T72, T73), which no story covered; debt S1.2.4 (G.CTD-T74) to abstract the three periodic loops | G.CTD-T74 |
+| 2026-11-30 | Build-up refinement R7 re-check (MAT-T484): E1 membrane G.CTD-T75 filed as built (Plugin.cs, LevelPatches.cs); debt G.CTD-T76 so no file serves two features | G.CTD-T76 |

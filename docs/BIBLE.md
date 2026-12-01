@@ -26,7 +26,7 @@ recycled out of sight, so you always have targets while testing other mods.
 
 ## 4. Architecture canon {#CTD-§4}
 ```
- Plugin.cs ── Config ── LevelPatches / LevelRoutines (host only, level-scoped, CoroutineSafety)
+ Plugin.cs ── each feature's own Bind ── LevelPatches / LevelRoutines (host only, level-scoped, CoroutineSafety)
    ├─ EnemySpawner (drop scatter)   ├─ DoorAmbush (alarm doors)   ├─ AmbientSpawner (every 60 s)
    ├─ Visibility (hidden from every player)
    ├─ EnemyCleanup (every 30 s)     └─ PerformanceGuard (every 5 s)

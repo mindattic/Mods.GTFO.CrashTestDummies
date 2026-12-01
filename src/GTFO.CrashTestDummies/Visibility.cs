@@ -1,3 +1,4 @@
+using BepInEx.Configuration;
 using Player;
 using UnityEngine;
 
@@ -6,6 +7,19 @@ namespace GTFO.CrashTestDummies;
 /// <summary>Shared "can any player currently see this point" check, used to gate both spawning and cleanup.</summary>
 internal static class Visibility
 {
+    internal static ConfigEntry<float> OutOfSightHalfAngleDegrees = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        OutOfSightHalfAngleDegrees = config.Bind(
+            "General", "OutOfSightHalfAngleDegrees", 70f,
+            "Used by every spawn trigger and by cleanup: a spot is treated as hidden from a player if it " +
+            "falls outside this many degrees of the centre of their view, or something blocks the line of " +
+            "sight to it. The bigger this is, the more conservative (and more likely to find nowhere to " +
+            "spawn in a small room). Only the host's own view has a direction; other players and bots " +
+            "count as looking every way, so only a blocked line of sight hides a spot from them.");
+    }
+
     private const float BodyHeight = 1f;
 
     /// <summary>
@@ -14,8 +28,9 @@ internal static class Visibility
     /// says something solid (a wall, a corner) is in the way, so spots just around a corner stay usable
     /// even close to the player.
     /// </summary>
-    public static bool IsHiddenFromAllPlayers(Vector3 point, float viewHalfAngleDegrees)
+    public static bool IsHiddenFromAllPlayers(Vector3 point)
     {
+        var viewHalfAngleDegrees = OutOfSightHalfAngleDegrees.Value;
         var agents = PlayerManager.PlayerAgentsInLevel;
         if (agents == null)
             return true;

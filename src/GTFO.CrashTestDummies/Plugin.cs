@@ -26,7 +26,13 @@ public class Plugin : BasePlugin
             return;
         }
 
-        Settings.Bind(Config);
+        // Each feature binds its own settings, next to the code that reads them.
+        EnemySpawner.Bind(Config);
+        Visibility.Bind(Config);
+        DoorAmbush.Bind(Config);
+        AmbientSpawner.Bind(Config);
+        EnemyCleanup.Bind(Config);
+        PerformanceGuard.Bind(Config);
 
         CoroutineHostInstance = AddComponent<CoroutineHost>();
 

@@ -77,7 +77,8 @@ and what it does is in [package/README.md](../package/README.md#config). The fir
 |---|---|---|
 | `[0. Mod] Enabled` | `true` | Turn the whole mod on or off. When false, `Plugin.Load` logs one line and returns before binding anything else, adding the coroutine host or patching, so nothing of the mod runs. `0. Mod` sorts ahead of every other section, so it's the file's first entry. It replaces the old `[General] Enabled`, which only gated spawning: `Settings.BindMasterSwitch` carries a saved `false` over and removes the old key. |
 
-The other sections, all bound in `src/GTFO.CrashTestDummies/Config.cs`:
+The other sections, each bound by the feature that reads it (`EnemySpawner`, `Visibility`, `DoorAmbush`,
+`AmbientSpawner`, `EnemyCleanup`, `PerformanceGuard`; `Config.cs` holds only the master switch):
 
 | Section | Controls |
 |---|---|

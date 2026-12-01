@@ -1,3 +1,4 @@
+using BepInEx.Configuration;
 using System.Collections;
 using UnityEngine;
 
@@ -12,6 +13,33 @@ namespace GTFO.CrashTestDummies;
 /// </summary>
 internal static class PerformanceGuard
 {
+    internal static ConfigEntry<bool> PerformanceGuardEnabled = null!;
+    internal static ConfigEntry<float> MinAcceptableFPS = null!;
+    internal static ConfigEntry<float> PerformanceCheckIntervalSeconds = null!;
+    internal static ConfigEntry<int> PerformanceDespawnBatchSize = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        PerformanceGuardEnabled = config.Bind(
+            "Performance", "PerformanceGuardEnabled", true,
+            "Self-management safety valve: if the host's framerate drops below MinAcceptableFPS, " +
+            "immediately recycle some currently out-of-sight dummies (regardless of age) to claw back " +
+            "performance, so the mod never becomes the reason the game chugs. Never touches a dummy a " +
+            "player might be looking at.");
+        MinAcceptableFPS = config.Bind(
+            "Performance", "MinAcceptableFPS", 45f,
+            "If the host's average framerate over a PerformanceCheckIntervalSeconds window falls below " +
+            "this, the performance guard kicks in and starts despawning unseen dummies.");
+        PerformanceCheckIntervalSeconds = config.Bind(
+            "Performance", "PerformanceCheckIntervalSeconds", 5f,
+            "How often, in seconds, to measure the average framerate and react if it's too low (at least 1).");
+        PerformanceDespawnBatchSize = config.Bind(
+            "Performance", "PerformanceDespawnBatchSize", 25,
+            "How many unseen dummies to recycle, oldest first, each time the framerate is measured below " +
+            "MinAcceptableFPS. Repeats every check interval until the framerate recovers or there are no " +
+            "more unseen dummies left to remove.");
+    }
+
     // The measuring window: it starts before each wait (the interval is floored at a second by LevelLoop,
     // so it never measures a single frame's noisy rate) and ends when the pass runs.
     private static int _frameAtStart;
@@ -20,8 +48,8 @@ internal static class PerformanceGuard
     /// <param name="run">The <see cref="LevelRoutines.Run"/> this loop belongs to; it ends once that level is over.</param>
     public static IEnumerator Routine(int run) => LevelLoop.Run(
         run, "performance guard",
-        () => Settings.PerformanceCheckIntervalSeconds.Value,
-        () => Settings.PerformanceGuardEnabled.Value,
+        () => PerformanceGuard.PerformanceCheckIntervalSeconds.Value,
+        () => PerformanceGuard.PerformanceGuardEnabled.Value,
         Pass,
         beforeWait: () =>
         {
@@ -36,13 +64,13 @@ internal static class PerformanceGuard
             yield break;
 
         var averageFps = (Time.frameCount - _frameAtStart) / elapsed;
-        if (averageFps >= Settings.MinAcceptableFPS.Value)
+        if (averageFps >= PerformanceGuard.MinAcceptableFPS.Value)
             yield break;
 
-        var removed = EnemyCleanup.DespawnHiddenEnemies(Settings.PerformanceDespawnBatchSize.Value);
+        var removed = EnemyCleanup.DespawnHiddenEnemies(PerformanceGuard.PerformanceDespawnBatchSize.Value);
         if (removed > 0)
             Plugin.Logger.LogInfo(
-                $"CrashTestDummies: framerate dipped to {averageFps:F0} (below {Settings.MinAcceptableFPS.Value:F0}) - " +
+                $"CrashTestDummies: framerate dipped to {averageFps:F0} (below {PerformanceGuard.MinAcceptableFPS.Value:F0}) - " +
                 $"recycled {removed} unseen dummies ({EnemyCleanup.AliveCount} left alive).");
     }
 }

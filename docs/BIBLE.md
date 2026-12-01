@@ -30,6 +30,7 @@ recycled out of sight, so you always have targets while testing other mods.
    ├─ EnemySpawner (drop scatter)   ├─ DoorAmbush (alarm doors)   ├─ AmbientSpawner (every 60 s)
    ├─ Visibility (hidden from every player)
    ├─ EnemyCleanup (every 30 s)     └─ PerformanceGuard (every 5 s)
+   (AmbientSpawner, EnemyCleanup and PerformanceGuard each supply one pass to LevelLoop)
  GTFO.CrashTestDummies.Core (pure, tested: DummySelector, SpawnGate, SpawnPicker)
 ```
 

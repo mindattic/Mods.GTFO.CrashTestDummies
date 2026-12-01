@@ -1,7 +1,5 @@
 using System.Collections;
 using Player;
-using SNetwork;
-using UnityEngine;
 
 namespace GTFO.CrashTestDummies;
 
@@ -12,8 +10,6 @@ namespace GTFO.CrashTestDummies;
 /// </summary>
 internal static class AmbientSpawner
 {
-    private const float MinIntervalSeconds = 1f;
-
     private static bool warnedInvertedRange;
 
     // G.CTD-T47: AmbientCountMin above AmbientCountMax (or a negative bound) is a config mistake, not a
@@ -31,34 +27,24 @@ internal static class AmbientSpawner
     }
 
     /// <param name="run">The <see cref="LevelRoutines.Run"/> this loop belongs to; it ends once that level is over.</param>
-    public static IEnumerator Routine(int run)
+    public static IEnumerator Routine(int run) => LevelLoop.Run(
+        run, "ambient spawn",
+        () => Settings.AmbientIntervalSeconds.Value,
+        () => Settings.AmbientSpawnEnabled.Value,
+        Pass);
+
+    private static IEnumerator Pass()
     {
-        while (true)
-        {
-            // A zero or negative interval would run a full scatter every frame.
-            yield return new WaitForSeconds(Math.Max(MinIntervalSeconds, Settings.AmbientIntervalSeconds.Value));
+        if (!PlayerManager.TryGetLocalPlayerAgent(out var localAgent) || localAgent == null)
+            yield break;
 
-            if (!LevelRoutines.IsCurrent(run))
-                yield break;
-
-            if (!Settings.AmbientSpawnEnabled.Value || !SNet.IsMaster)
-                continue;
-
-            if (!PlayerManager.TryGetLocalPlayerAgent(out var localAgent) || localAgent == null)
-                continue;
-
-            var (lo, hi) = CountRange(Settings.AmbientCountMin.Value, Settings.AmbientCountMax.Value);
-            var count = UnityEngine.Random.Range(lo, hi + 1);
-            // Run through the safety wrapper: an exception from one ambient scatter must not end this
-            // while(true) loop and silently stop ambient spawning for the rest of the level.
-            yield return CoroutineSafety.Run(
-                EnemySpawner.SpawnAround(
-                    localAgent.transform.position,
-                    Settings.AmbientSkipFirstMeters.Value,
-                    Settings.AmbientMaxDistanceMeters.Value,
-                    Settings.MinSpacingMeters.Value,
-                    count),
-                "ambient spawn");
-        }
+        var (lo, hi) = CountRange(Settings.AmbientCountMin.Value, Settings.AmbientCountMax.Value);
+        var count = UnityEngine.Random.Range(lo, hi + 1);
+        yield return EnemySpawner.SpawnAround(
+            localAgent.transform.position,
+            Settings.AmbientSkipFirstMeters.Value,
+            Settings.AmbientMaxDistanceMeters.Value,
+            Settings.MinSpacingMeters.Value,
+            count);
     }
 }

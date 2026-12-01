@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Enemies;
-using SNetwork;
 using UnityEngine;
 
 namespace GTFO.CrashTestDummies;
@@ -15,8 +14,6 @@ namespace GTFO.CrashTestDummies;
 internal static class EnemyCleanup
 {
     private readonly record struct TrackedEnemy(EnemyAgent Agent, float SpawnTime);
-
-    private const float MinIntervalSeconds = 1f;
 
     private static readonly List<TrackedEnemy> Tracked = new();
 
@@ -51,7 +48,6 @@ internal static class EnemyCleanup
         if (maxCount <= 0)
             return 0;
 
-        var halfAngle = Settings.OutOfSightHalfAngleDegrees.Value;
         var candidates = Tracked
             .Where(t => t.Agent != null && t.Agent.Alive)
             .OrderBy(t => t.SpawnTime)
@@ -63,15 +59,23 @@ internal static class EnemyCleanup
             if (removed >= maxCount)
                 break;
 
-            if (!Visibility.IsHiddenFromAllPlayers(entry.Agent.transform.position, halfAngle))
-                continue;
-
-            entry.Agent.m_replicator?.Despawn();
-            Tracked.Remove(entry);
-            removed++;
+            if (TryRecycle(entry))
+                removed++;
         }
 
         return removed;
+    }
+
+    // The one way a dummy is recycled: only while no player can see it, then it leaves the tracked
+    // population. Used by both the age-gated sweep and the framerate valve.
+    private static bool TryRecycle(TrackedEnemy entry)
+    {
+        if (!Visibility.IsHiddenFromAllPlayers(entry.Agent.transform.position, Settings.OutOfSightHalfAngleDegrees.Value))
+            return false;
+
+        entry.Agent.m_replicator?.Despawn();
+        Tracked.Remove(entry);
+        return true;
     }
 
     private static bool IsUntouched(EnemyAgent agent)
@@ -83,57 +87,39 @@ internal static class EnemyCleanup
     }
 
     /// <param name="run">The <see cref="LevelRoutines.Run"/> this loop belongs to; it ends once that level is over.</param>
-    public static IEnumerator Routine(int run)
+    public static IEnumerator Routine(int run) => LevelLoop.Run(
+        run, "cleanup sweep",
+        () => Settings.CleanupCheckIntervalSeconds.Value,
+        () => Settings.CleanupEnabled.Value,
+        SweepPass);
+
+    // Recycles dummies that have been alive CleanupAfterSeconds, are untouched and are out of sight.
+    private static IEnumerator SweepPass()
     {
-        while (true)
+        var now = Time.time;
+        var removed = 0;
+        for (var i = Tracked.Count - 1; i >= 0; i--)
         {
-            // A zero or negative interval would sweep every tracked dummy every frame.
-            yield return new WaitForSeconds(Math.Max(MinIntervalSeconds, Settings.CleanupCheckIntervalSeconds.Value));
+            var entry = Tracked[i];
+            if (entry.Agent == null || !entry.Agent.Alive)
+            {
+                Tracked.RemoveAt(i);
+                continue;
+            }
 
-            if (!LevelRoutines.IsCurrent(run))
-                yield break;
-
-            if (!Settings.CleanupEnabled.Value || !SNet.IsMaster)
+            if (now - entry.SpawnTime < Settings.CleanupAfterSeconds.Value)
                 continue;
 
-            // Wrapped like every other forever-loop in this mod: a bad agent (a destroyed replicator, a
-            // torn-down camera) must not throw out of this while(true) and silently stop cleanup - and
-            // with it the population cap's recycling - for the rest of the level.
-            try
-            {
-                var now = Time.time;
-                var removed = 0;
-                for (var i = Tracked.Count - 1; i >= 0; i--)
-                {
-                    var entry = Tracked[i];
-                    if (entry.Agent == null || !entry.Agent.Alive)
-                    {
-                        Tracked.RemoveAt(i);
-                        continue;
-                    }
+            // Only untouched dummies are recycled: one that's been hurt or is fighting stays.
+            if (!IsUntouched(entry.Agent))
+                continue;
 
-                    if (now - entry.SpawnTime < Settings.CleanupAfterSeconds.Value)
-                        continue;
-
-                    // Only untouched dummies are recycled: one that's been hurt or is fighting stays.
-                    if (!IsUntouched(entry.Agent))
-                        continue;
-
-                    if (!Visibility.IsHiddenFromAllPlayers(entry.Agent.transform.position, Settings.OutOfSightHalfAngleDegrees.Value))
-                        continue;
-
-                    entry.Agent.m_replicator?.Despawn();
-                    Tracked.RemoveAt(i);
-                    removed++;
-                }
-
-                if (removed > 0)
-                    Plugin.Logger.LogInfo($"CrashTestDummies: recycled {removed} forgotten dummies ({AliveCount} still alive).");
-            }
-            catch (Exception e)
-            {
-                Plugin.Logger.LogError($"CrashTestDummies: cleanup sweep failed and was skipped this pass: {e}");
-            }
+            if (TryRecycle(entry))
+                removed++;
         }
+
+        if (removed > 0)
+            Plugin.Logger.LogInfo($"CrashTestDummies: recycled {removed} forgotten dummies ({AliveCount} still alive).");
+        yield break;
     }
 }

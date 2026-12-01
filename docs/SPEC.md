@@ -44,7 +44,7 @@ the docs send players to the listing, and the owner confirms dummies spawn on th
 - **S1.2.2 Framerate safety valve** — G.CTD-T68 — built
   Acceptance: Given the host's average framerate below 45, when the 5 s check runs, then out-of-sight dummies are recycled oldest first.
 - **S1.2.3 Host-only and level-scoped** — G.CTD-T69 — built
-- **S1.2.4 One level loop (debt)** — G.CTD-T74 — MS-68
+- **S1.2.4 One level loop (debt)** — G.CTD-T74 — built
   Acceptance: Given the ambient trickle, the cleanup sweep and the framerate valve, then one `LevelLoop` owns their
   interval floor, level-current check, enabled-and-host gate and guarded pass, and cleanup's two despawn paths share
   one hide-check-and-recycle step; behaviour is unchanged.

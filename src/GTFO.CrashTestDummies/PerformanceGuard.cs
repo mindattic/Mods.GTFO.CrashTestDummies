@@ -1,5 +1,4 @@
 using System.Collections;
-using SNetwork;
 using UnityEngine;
 
 namespace GTFO.CrashTestDummies;
@@ -13,47 +12,37 @@ namespace GTFO.CrashTestDummies;
 /// </summary>
 internal static class PerformanceGuard
 {
-    private const float MinIntervalSeconds = 1f;
+    // The measuring window: it starts before each wait (the interval is floored at a second by LevelLoop,
+    // so it never measures a single frame's noisy rate) and ends when the pass runs.
+    private static int _frameAtStart;
+    private static float _timeAtStart;
 
     /// <param name="run">The <see cref="LevelRoutines.Run"/> this loop belongs to; it ends once that level is over.</param>
-    public static IEnumerator Routine(int run)
-    {
-        while (true)
+    public static IEnumerator Routine(int run) => LevelLoop.Run(
+        run, "performance guard",
+        () => Settings.PerformanceCheckIntervalSeconds.Value,
+        () => Settings.PerformanceGuardEnabled.Value,
+        Pass,
+        beforeWait: () =>
         {
-            var frameAtStart = Time.frameCount;
-            var timeAtStart = Time.unscaledTime;
+            _frameAtStart = Time.frameCount;
+            _timeAtStart = Time.unscaledTime;
+        });
 
-            // A zero or negative interval would measure a single frame's instantaneous (and noisy) rate.
-            yield return new WaitForSeconds(Math.Max(MinIntervalSeconds, Settings.PerformanceCheckIntervalSeconds.Value));
+    private static IEnumerator Pass()
+    {
+        var elapsed = Time.unscaledTime - _timeAtStart;
+        if (elapsed <= 0f)
+            yield break;
 
-            if (!LevelRoutines.IsCurrent(run))
-                yield break;
+        var averageFps = (Time.frameCount - _frameAtStart) / elapsed;
+        if (averageFps >= Settings.MinAcceptableFPS.Value)
+            yield break;
 
-            if (!Settings.PerformanceGuardEnabled.Value || !SNet.IsMaster)
-                continue;
-
-            // Wrapped like every other forever-loop in this mod: a bad read here must not throw out of
-            // this while(true) and silently stop the performance guard for the rest of the level.
-            try
-            {
-                var elapsed = Time.unscaledTime - timeAtStart;
-                if (elapsed <= 0f)
-                    continue;
-
-                var averageFps = (Time.frameCount - frameAtStart) / elapsed;
-                if (averageFps >= Settings.MinAcceptableFPS.Value)
-                    continue;
-
-                var removed = EnemyCleanup.DespawnHiddenEnemies(Settings.PerformanceDespawnBatchSize.Value);
-                if (removed > 0)
-                    Plugin.Logger.LogInfo(
-                        $"CrashTestDummies: framerate dipped to {averageFps:F0} (below {Settings.MinAcceptableFPS.Value:F0}) - " +
-                        $"recycled {removed} unseen dummies ({EnemyCleanup.AliveCount} left alive).");
-            }
-            catch (Exception e)
-            {
-                Plugin.Logger.LogError($"CrashTestDummies: performance guard check failed and was skipped this pass: {e}");
-            }
-        }
+        var removed = EnemyCleanup.DespawnHiddenEnemies(Settings.PerformanceDespawnBatchSize.Value);
+        if (removed > 0)
+            Plugin.Logger.LogInfo(
+                $"CrashTestDummies: framerate dipped to {averageFps:F0} (below {Settings.MinAcceptableFPS.Value:F0}) - " +
+                $"recycled {removed} unseen dummies ({EnemyCleanup.AliveCount} left alive).");
     }
 }

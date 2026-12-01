@@ -130,20 +130,20 @@ drop point):
 **Ambient trickle** (`AmbientSpawner.cs`; `AmbientCountMin`/`AmbientCountMax`/`AmbientSkipFirstMeters`/
 `AmbientMaxDistanceMeters`, default 50-100 / 10 m / 100 m from the local player):
 
-- An infinite coroutine loops `yield return new WaitForSeconds(AmbientIntervalSeconds)` (default 60), then calls `SpawnAround` centered on the local player's current position with a random count in `[AmbientCountMin, AmbientCountMax]`, also through `CoroutineSafety.Run` so one bad scatter can't kill the loop.
+- A `LevelLoop` (see **Level loops** below) runs every `AmbientIntervalSeconds` (default 60) and calls `SpawnAround` centered on the local player's current position with a random count in `[AmbientCountMin, AmbientCountMax]`; one bad scatter can't kill the loop.
 - If `AmbientCountMin` is above `AmbientCountMax` (or either is negative), that's treated as a config mistake rather than an inverted or negative range: the two values are used as the range's ends (never below 0), and a warning is logged once.
 - Started from `StartupSequence` only after the on-drop scatter finishes (and only if the level hasn't ended meanwhile).
 
 **Cleanup** (`EnemyCleanup.cs`; `CleanupCheckIntervalSeconds`/`CleanupAfterSeconds`, default 30 s / 300 s):
 
 - Every spawned `EnemyAgent` (from all three triggers) is registered with `EnemyCleanup.Track` the moment `EnemyAllocator.Current.SpawnEnemy` returns it. `EnemyCleanup.AliveCount` prunes dead/null entries as it counts, and is what `SpawnAround` checks against `MaxTotalEnemies` before spawning.
-- A second infinite coroutine wakes every `CleanupCheckIntervalSeconds` and recycles any tracked dummy that's older than `CleanupAfterSeconds`, untouched (`AI.Mode` isn't `Agressive` and `Damage.Health` is still at `HealthMax`, so a hurt or fighting dummy - and, with `SpawnAsSleepers` off, every dummy - stays) and currently hidden (same `Visibility` check) by calling `agent.m_replicator.Despawn()` - the same `SNet_Replicator` method the game's own networked spawn/despawn lifecycle uses, so it's removed cleanly for every client, not just locally destroyed.
+- A second `LevelLoop` wakes every `CleanupCheckIntervalSeconds` and recycles any tracked dummy that's older than `CleanupAfterSeconds`, untouched (`AI.Mode` isn't `Agressive` and `Damage.Health` is still at `HealthMax`, so a hurt or fighting dummy - and, with `SpawnAsSleepers` off, every dummy - stays) and currently hidden (same `Visibility` check) by calling `agent.m_replicator.Despawn()` - the same `SNet_Replicator` method the game's own networked spawn/despawn lifecycle uses, so it's removed cleanly for every client, not just locally destroyed.
 
 **Performance Guard** (`PerformanceGuard.cs`; `PerformanceCheckIntervalSeconds`/`MinAcceptableFPS`/
 `PerformanceDespawnBatchSize`, default 5 s / 45 / 25):
 
-- A third infinite coroutine samples `Time.frameCount` and `Time.unscaledTime` at the start of each
-  wait and again after `WaitForSeconds(PerformanceCheckIntervalSeconds)`, so the frame delta divided
+- A third `LevelLoop` samples `Time.frameCount` and `Time.unscaledTime` before each wait (its
+  `beforeWait` hook) and again when its pass runs after `PerformanceCheckIntervalSeconds`, so the frame delta divided
   by the elapsed time is the host's actual average framerate over that window, not a single noisy
   instantaneous reading.
 - If that average is below `MinAcceptableFPS`, it calls `EnemyCleanup.DespawnHiddenEnemies`, which
@@ -165,6 +165,14 @@ the parent leaves running; nothing but `LevelRoutines` uses `CoroutineHost`. Eac
 `LevelRoutines.Run`; the loops and `StartupSequence` check the value they started with after every
 wait, so nothing outlives its level. Re-entering `InLevel` in the same expedition (a checkpoint reload)
 restarts the ambient and cleanup loops, but not the once-per-expedition drop-point scatter.
+
+**Level loops** (`LevelLoop.cs`): the ambient trickle, the cleanup sweep and the performance guard share
+one loop. It waits the interval (never under 1 s, so a zero or negative setting can't run a pass every
+frame), ends once `LevelRoutines.Run` has moved on, skips the pass unless the feature is switched on and
+this client is the host, and runs the pass through `CoroutineSafety.Run`, so an exception costs that one
+pass and the loop goes on. Each feature supplies only its pass. Both ways of recycling a dummy (the
+cleanup sweep and `DespawnHiddenEnemies`) go through one step, `EnemyCleanup.TryRecycle`: hidden from
+every player, then despawned and untracked.
 
 `LevelPatches` needs its class-level `[HarmonyPatch]`: `PatchAll` skips classes without one.
 

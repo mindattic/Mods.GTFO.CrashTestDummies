@@ -68,4 +68,4 @@ The milestone's owner sign-off (dummies spawn on the current game build) is a mi
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, RELEASE, code and ticket history | MAT-T399 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 1 renamed (G.CTD-T54), 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |
+| 2026-11-30 | MAT-T462 single-source pass: 1 renamed (G.CTD-T54), 0 buckets dissolved, 0 requires added, 0 platform re-points | MAT-T474 |
